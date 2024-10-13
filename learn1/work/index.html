@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人博客</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+</head>
+<body>
+    <div id="app">
+        <el-menu :default-active="activeIndex" @select="handleSelect">
+            <el-menu-item index="1">用户注册登录</el-menu-item>
+            <el-menu-item index="2" v-if="!isAdminLoggedIn">管理员登录</el-menu-item>
+            <el-menu-item index="3" v-if="isAdminLoggedIn">管理员管理</el-menu-item>
+        </el-menu>
+
+        <div v-if="activeIndex == '1'">
+            <user-auth></user-auth>
+        </div>
+        <div v-if="activeIndex == '2' && !isAdminLoggedIn">
+            <admin-login @login-success="onAdminLoginSuccess"></admin-login>
+        </div>
+        <div v-if="activeIndex == '3' && isAdminLoggedIn">
+            <admin-dashboard></admin-dashboard>
+        </div>
+    </div>
+
+    <script src="./vue.js"></script>
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+    <script src="./axios.min.js"></script>
+    <script>
+        Vue.component('user-auth', {
+            template: `
+                <div>
+                    <el-tabs v-model="activeTab">
+                        <el-tab-pane label="登录" name="login">
+                            <el-form :model="loginForm" @submit.native.prevent="login">
+                                <el-form-item label="用户名">
+                                    <el-input v-model="loginForm.username"></el-input>
+                                </el-form-item>
+                                <el-form-item label="密码">
+                                    <el-input type="password" v-model="loginForm.password"></el-input>
+                                </el-form-item>
+                                <el-form-item>
+                                    <el-button type="primary" native-type="submit">登录</el-button>
+                                </el-form-item>
+                            </el-form>
+                        </el-tab-pane>
+                        <el-tab-pane label="注册" name="register">
+                            <el-form :model="registerForm" @submit.native.prevent="register">
+                                <el-form-item label="用户名">
+                                    <el-input v-model="registerForm.username"></el-input>
+                                </el-form-item>
+                                <el-form-item label="密码">
+                                    <el-input type="password" v-model="registerForm.password"></el-input>
+                                </el-form-item>
+                                <el-form-item label="邮箱">
+                                    <el-input v-model="registerForm.email"></el-input>
+                                </el-form-item>
+                                <el-form-item>
+                                    <el-button type="primary" native-type="submit">注册</el-button>
+                                </el-form-item>
+                            </el-form>
+                        </el-tab-pane>
+                    </el-tabs>
+                </div>
+            `,
+            data() {
+                return {
+                    activeTab: 'login',
+                    loginForm: {
+                        username: '',
+                        password: ''
+                    },
+                    registerForm: {
+                        username: '',
+                        password: '',
+                        email: ''
+                    }
+                };
+            },
+            methods: {
+                login() {
+                    axios.post('https//localhost:8080/api/login', this.loginForm)
+                        .then(response => {
+                            alert("登录成功");
+                        })
+                        .catch(error => {
+                            console.error("登录失败:", error);
+                        });
+                },
+                register() {
+                    axios.post('https//localhost:8080/api/register', this.registerForm)
+                        .then(response => {
+                            alert("注册成功");
+                        })
+                        .catch(error => {
+                            console.error("注册失败:", error);
+                        });
+                }
+            }
+        });
+
+        Vue.component('admin-login', {
+            template: `
+                <div>
+                    <el-form :model="loginForm" @submit.native.prevent="login">
+                        <el-form-item label="管理员用户名">
+                            <el-input v-model="loginForm.username"></el-input>
+                        </el-form-item>
+                        <el-form-item label="管理员密码">
+                            <el-input type="password" v-model="loginForm.password"></el-input>
+                        </el-form-item>
+                        <el-form-item>
+                            <el-button type="primary" native-type="submit">登录</el-button>
+                        </el-form-item>
+                    </el-form>
+                </div>
+            `,
+            data() {
+                return {
+                    loginForm: {
+                        username: '',
+                        password: ''
+                    }
+                };
+            },
+            methods: {
+                login() {
+                    axios.post('/api/admin/login', this.loginForm)
+                        .then(response => {
+                            alert("管理员登录成功");
+                            this.$emit('login-success');
+                        })
+                        .catch(error => {
+                            console.error("管理员登录失败:", error);
+                        });
+                }
+            }
+        });
+
+        Vue.component('admin-dashboard', {
+            template: `
+                <div>
+                    <el-row>
+                        <el-col :span="12">
+                            <el-button type="primary" @click="fetchBlogs">加载博客列表</el-button>
+                        </el-col>
+                        <el-col :span="12" style="text-align: right;">
+                            <el-button type="primary" @click="showBlogEditor">写博客</el-button>
+                        </el-col>
+                    </el-row>
+                    <el-table :data="blogs" style="margin-top: 20px;">
+                        <el-table-column prop="title" label="标题"></el-table-column>
+                        <el-table-column prop="createdAt" label="创建时间"></el-table-column>
+                        <el-table-column label="操作">
+                            <template slot-scope="scope">
+                                <el-button size="mini" @click="editBlog(scope.row.id)">编辑</el-button>
+                                <el-button size="mini" type="danger" @click="deleteBlog(scope.row.id)">删除</el-button>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                    <el-dialog title="写博客" :visible.sync="blogEditorVisible">
+                        <el-form :model="blogForm" @submit.native.prevent="saveBlog">
+                            <el-form-item label="标题">
+                                <el-input v-model="blogForm.title"></el-input>
+                            </el-form-item>
+                            <el-form-item label="内容">
+                                <el-input type="textarea" v-model="blogForm.content"></el-input>
+                            </el-form-item>
+                            <el-form-item>
+                                <el-button type="primary" native-type="submit">保存</el-button>
+                            </el-form-item>
+                        </el-form>
+                    </el-dialog>
+                </div>
+            `,
+            data() {
+                return {
+                    blogs: [],
+                    blogEditorVisible: false,
+                    blogForm: {
+                        title: '',
+                        content: ''
+                    }
+                };
+            },
+            methods: {
+                fetchBlogs() {
+                    axios.get('/api/blogs')
+                        .then(response => {
+                            this.blogs = response.data;
+                        })
+                        .catch(error => {
+                            console.error("加载博客列表失败:", error);
+                        });
+                },
+                showBlogEditor() {
+                    this.blogEditorVisible = true;
+                },
+                saveBlog() {
+                    axios.post('/api/blogs', this.blogForm)
+                        .then(response => {
+                            alert("博客保存成功");
+                            this.blogEditorVisible = false;
+                            this.fetchBlogs();
+                        })
+                        .catch(error => {
+                            console.error("保存博客失败:", error);
+                        });
+                },
+                editBlog(id) {
+                    // 处理博客编辑
+                },
+                deleteBlog(id) {
+                    axios.delete(`/api/blogs/${id}`)
+                        .then(response => {
+                            this.fetchBlogs();
+                        })
+                        .catch(error => {
+                            console.error("删除博客失败:", error);
+                        });
+                }
+            }
+        });
+
+        new Vue({
+            el: '#app',
+            data() {
+                return {
+                    activeIndex: '1',
+                    isAdminLoggedIn: false
+                };
+            },
+            methods: {
+                handleSelect(key, keyPath) {
+                    this.activeIndex = key;
+                },
+                onAdminLoginSuccess() {
+                    this.isAdminLoggedIn = true;
+                    this.activeIndex = '3';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

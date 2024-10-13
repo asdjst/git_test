@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title></title>
+	</head>
+	<body>
+		<div id="app">
+			<form>
+				<p>账号：<input type="text" v-model="userForm.userId"/></p>
+				<p>密码：<input type="text" v-model="userForm.userPwd"/></p>
+				<p><button @click.prevent="userLogin()">登录</button></p>
+			</form>
+		</div>
+		
+		<script src="./vue.js" type="text/javascript" charset="utf-8"></script>
+		<script src="./axios.min.js"></script>
+			<script type="text/javascript">
+			axios.defaults.withCredentials = true;
+			new Vue(
+			{
+				el:'#app',
+				data:{
+					userForm:{
+				    userId:'lisi',
+					userPwd:'123'
+				   }},
+				methods:{
+					userLogin(){
+						let fd= new FormData();
+						fd.append('userId',this.userForm.userId);
+						fd.append('userPwd',this.userForm.userPwd);
+						axios.post('http://localhost:8080/admin/login', this.fd)
+						    .then(response => {
+						        alert("管理员登录成功");
+						        this.$emit('login-success');
+						    })
+					/*	let xhr = new XMLHttpRequest();
+						xhr.onreadystatechange=function(){
+							if(xhr.onreadystate==4){
+									
+								if(xhr.status==200){
+									let json=xhr.responseText;
+									let res =JSON.parse(json);
+										
+									if(res.isOk){
+									alert(res.msg);
+									}
+									else{
+										alert(res.msg);
+									}
+								}
+							}
+						}*/
+						//xhr.open('post','服务器')
+						//xhr.send(fd);
+					}
+				}
+				
+			})			
+		    </script>
+	</body>
+</html>

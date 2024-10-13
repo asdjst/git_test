@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title></title>
+	</head>
+	<body>
+		<a href="https://www.neu.edu.cn" id="mylink">去东北大学</a>
+		<button id="changeBtn">去清华大学</button>
+		<script>
+			let btn =document.getElementById('changeBtn');
+			//事件绑定
+			//用页面元素，事件=匿名函数，元素被触发事件，函数被调用
+			btn.onclick=function(){
+				let link=document.getElementById('mylink');
+				link.href='https://www.tsinghua.edu.cn/';
+				link.innerHTML='去清华大学'
+			}
+			</script>
+	</body>
+</html>

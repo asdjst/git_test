@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blog Application</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.12"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+    <script src="https://unpkg.com/element-ui/lib/index.js"></script>
+</head>
+<body>
+    <div id="app">
+        <el-menu :default-active="activeIndex" @select="handleSelect">
+            <el-menu-item index="1">登录</el-menu-item>
+            <el-menu-item index="2">注册</el-menu-item>
+            <el-menu-item index="3" v-if="isLoggedIn">我的博客</el-menu-item>
+            <el-menu-item index="4" v-if="isLoggedIn">创建博客</el-menu-item>
+            <el-menu-item index="5" v-if="isLoggedIn" @click="logout">安全退出</el-menu-item>
+        </el-menu>
+        <div v-if="activeIndex === '1'">
+            <login-component @login="login"></login-component>
+        </div>
+        <div v-if="activeIndex === '2'">
+            <register-component @register="login"></register-component>
+        </div>
+        <div v-if="activeIndex === '3'" v-show="isLoggedIn">
+            <h1>我的博客</h1>
+            <p>这里展示用户的博客内容</p>
+        </div>
+        <div v-if="activeIndex === '4'" v-show="isLoggedIn">
+            <h1>创建博客</h1>
+            <textarea v-model="blogContent" placeholder="请输入博客内容"></textarea>
+            <br>
+            <el-button type="primary" @click="createBlog">创建博客</el-button>
+        </div>
+    </div>
+
+    <script>
+        Vue.component('login-component', {
+            template: `
+                <el-form @submit.native.prevent="handleLogin">
+                    <el-form-item label="用户名">
+                        <el-input v-model="username"></el-input>
+                    </el-form-item>
+                    <el-form-item label="密码">
+                        <el-input type="password" v-model="password"></el-input>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-button type="primary" @click="handleLogin">登录</el-button>
+                    </el-form-item>
+                </el-form>
+            `,
+            data() {
+                return {
+                    username: '',
+                    password: ''
+                };
+            },
+            methods: {
+                handleLogin() {
+                    axios.post('/api/users/login', {
+                        username: this.username,
+                        password: this.password
+                    }).then(response => {
+                        alert('登录成功');
+                        this.$emit('login', true);
+                    }).catch(error => {
+                        alert('登录失败');
+                    });
+                }
+            }
+        });
+
+        Vue.component('register-component', {
+            template: `
+                <el-form @submit.native.prevent="handleRegister">
+                    <el-form-item label="用户名">
+                        <el-input v-model="username"></el-input>
+                    </el-form-item>
+                    <el-form-item label="密码">
+                        <el-input type="password" v-model="password"></el-input>
+                    </el-form-item>
+                    <el-form-item>
+                        <el-button type="primary" @click="handleRegister">注册</el-button>
+                    </el-form-item>
+                </el-form>
+            `,
+            data() {
+                return {
+                    username: '',
+                    password: ''
+                };
+            },
+            methods: {
+                handleRegister() {
+                    axios.post('/api/users/register', {
+                        username: this.username,
+                        password: this.password
+                    }).then(response => {
+                        alert('注册成功');
+                        this.$emit('register');
+                    }).catch(error => {
+                        alert('注册失败');
+                    });
+                }
+            }
+        });
+
+        new Vue({
+            el: '#app',
+            data: {
+                activeIndex: '1',
+                isLoggedIn: false,
+                blogContent: ''
+            },
+            methods: {
+                handleSelect(key, keyPath) {
+                    this.activeIndex = key;
+                },
+                login() {
+                    this.isLoggedIn = true;
+                    this.activeIndex = '3'; // 切换到我的博客页面
+                },
+                logout() {
+                    this.isLoggedIn = false;
+                    this.activeIndex = '1'; // 回到登录页面
+                },
+                createBlog() {
+                    // 提交博客内容，此处省略
+                    alert('博客创建成功');
+                    this.blogContent = '';
+                    this.activeIndex = '3'; // 切换到我的博客页面
+                }
+            }
+        });
+    </script>
+</body>
+</html>

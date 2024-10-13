@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title></title>
+	</head>
+	<body>
+		<p>数字1:<input type="text" id="num1" value="0"/></p>
+		<p>数字2:<input type="text" id="num2" value="0"/></p>
+		<button id="addBtn">+</button>
+		<button id="subBtn">-</button>
+		<p id="result"></p>
+		<script>
+		
+			/*let caluc =function(op){
+				let a=parseFloat(document.getElementById('num1').value);
+				let b=parseFloat(document.getElementById('num2').value);
+				let res=document.getElementById('result');
+				let num;
+				switch(op){
+					case '+':num=a+b;break;
+					case '-':num=a-b;break;
+				}
+				res.innerHTML=num;
+			}
+			document.getElementById('addBtn').onclick=function(){
+				caluc('+');
+			}
+			document.getElementById('subBtn').onclick=function(){
+				caluc('-');
+			}*/
+			let btns=document.getElementById('button');
+			for(let i=0;i<btns.length;i++)
+			{
+				btns[i].onclick=function(e)
+				{
+					let op=e.target.innerHTML;
+				}
+				
+				let a=parseFloat(document.getElementById('num1').value);
+				let b=parseFloat(document.getElementById('num2').value);
+				let num;
+				let res=document.getElementById('result');
+				switch(op)
+				{
+					case '+':num=a+b;break;
+					case '-':num=a-b;break;
+				}
+				res.innerHTML=num;
+			}
+		</script>
+	</body>
+</html>
